@@ -32,33 +32,23 @@ Analyze this project brief:
 
 Extract clear, specific software requirements.
 
-For each requirement, return:
-- id: unique string
+For each requirement:
+- id: unique string such as r1, r2, r3
 - status: confirmed, unclear, or missing
 - title: short requirement title
 - original: relevant text from the brief
-- extracted: detailed interpretation
+- extracted: concise, specific interpretation
 - confidence: number between 0 and 100
 
-Identify genuinely unclear or missing details.
-Do not assume unspecified features are confirmed.
-
-Return only valid JSON in this format:
-{{
-    "requirements": [
-        {{
-            "id": "r1",
-            "status": "confirmed",
-            "title": "User Login",
-            "original": "Users can log in",
-            "extracted": "The system must support secure user login.",
-            "confidence": 95
-        }}
-    ]
-}}
+Rules:
+- Identify genuinely unclear or missing details.
+- Do not assume unspecified features are confirmed.
+- Do not invent requirements.
+- Keep each extracted description concise.
+- Include all important requirements from the brief.
+- Return a JSON object with a top-level "requirements" array.
 """
 
-    
     response = client.chat.completions.create(
         model="openai/gpt-oss-20b",
         messages=[
@@ -108,11 +98,17 @@ Return only valid JSON in this format:
                 }
             }
         },
-        temperature=0.2
+        temperature=0.2,
+        max_completion_tokens=8192,
+        reasoning_effort="low"
     )
 
+    content = response.choices[0].message.content
 
-    result = json.loads(response.choices[0].message.content)
+    if not content:
+        raise ValueError("Groq returned an empty analysis response.")
+
+    result = json.loads(content)
 
     return [
         Requirement(**item)
