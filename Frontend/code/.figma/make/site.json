@@ -1,0 +1,10 @@
+{
+  "description": "Helps clients and developers turn vague project ideas into clear, structured requirements with AI-guided analysis, clarifications, and shareable briefs.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
