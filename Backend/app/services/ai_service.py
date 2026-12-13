@@ -58,14 +58,59 @@ Return only valid JSON in this format:
 }}
 """
 
+    
     response = client.chat.completions.create(
         model="openai/gpt-oss-20b",
         messages=[
             {"role": "user", "content": prompt}
         ],
-        response_format={"type": "json_object"},
-        temperature=0
+        response_format={
+            "type": "json_schema",
+            "json_schema": {
+                "name": "requirements_response",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "requirements": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {"type": "string"},
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "confirmed",
+                                            "unclear",
+                                            "missing"
+                                        ]
+                                    },
+                                    "title": {"type": "string"},
+                                    "original": {"type": "string"},
+                                    "extracted": {"type": "string"},
+                                    "confidence": {"type": "number"}
+                                },
+                                "required": [
+                                    "id",
+                                    "status",
+                                    "title",
+                                    "original",
+                                    "extracted",
+                                    "confidence"
+                                ],
+                                "additionalProperties": False
+                            }
+                        }
+                    },
+                    "required": ["requirements"],
+                    "additionalProperties": False
+                }
+            }
+        },
+        temperature=0.2
     )
+
 
     result = json.loads(response.choices[0].message.content)
 
