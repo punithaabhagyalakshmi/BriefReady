@@ -1,3 +1,6 @@
+
+import logging
+
 from fastapi import APIRouter, HTTPException, Depends
 
 from app.auth import get_current_user
@@ -13,6 +16,8 @@ from app.services.ai_service import (
     generate_clarifications,
     reanalyze_requirements
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api",
@@ -33,6 +38,7 @@ def analyze_brief(
         raise HTTPException(status_code=400, detail=str(e))
 
     except Exception:
+        logger.exception("Groq AI analysis failed")
         raise HTTPException(
             status_code=500,
             detail="AI analysis failed. Please try again."
